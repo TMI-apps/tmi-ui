@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0
+
+### Minor Changes
+
+- [#19](https://github.com/TMI-apps/tmi-ui/pull/19) [`7786959`](https://github.com/TMI-apps/tmi-ui/commit/77869593f5b04f2a738cbd726b14d8f818b3e444) Thanks [@TomFranse](https://github.com/TomFranse)! - `DetailPanelHeroHeader` / `TMITableDetailEditPanel`: opt-in `headerVariant: "compact"` — optional path bar (`breadcrumbSlot`, `onBack`, ⤢/⤡ `expandToggle` that defaults to the workspace "Tabel verbergen" toggle), then one row with a cover thumbnail (cover edit target), `typeLabel`, title and the existing actions; `heroBottomSlot` and `statsStrip` render below in normal flow. New types `DetailPanelHeaderVariant` and `DetailPanelHeaderExpandToggle`. The default `"hero"` layout is unchanged.
+
 ## 1.12.0
 
 ### Minor Changes
