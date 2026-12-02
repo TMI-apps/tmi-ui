@@ -16,3 +16,17 @@ export type DetailPanelHeroCoverEdit = {
   onDragOver: (e: DragEvent<HTMLElement>) => void;
   onDragLeave: (e: DragEvent<HTMLElement>) => void;
 };
+
+/** Layout of `DetailPanelHeroHeader`: full-bleed cover hero (default) or a one-row compact header. */
+export type DetailPanelHeaderVariant = "hero" | "compact";
+
+/** Groot/klein weergeven (⤢/⤡) control in the compact header path bar. */
+export type DetailPanelHeaderExpandToggle = {
+  /** True when the detail is shown large (e.g. table hidden). Shows ⤡. */
+  expanded: boolean;
+  onToggle: () => void;
+  /** Tooltip / aria-label when collapsed. Default: "Groot weergeven". */
+  expandLabel?: string;
+  /** Tooltip / aria-label when expanded. Default: "Klein weergeven". */
+  collapseLabel?: string;
+};

@@ -72,6 +72,7 @@ function KitchenSinkWorkspaceInner(): ReactElement {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [compactHeader, setCompactHeader] = useState(false);
 
   const flat = useMemo(() => flattenRows(rows), [rows]);
   const selectedRow = flat.find((r) => r.id === selectedId) ?? null;
@@ -185,6 +186,9 @@ function KitchenSinkWorkspaceInner(): ReactElement {
         headerProps={{
           loading: false,
           recordPresent: true,
+          headerVariant: compactHeader ? "compact" : "hero",
+          typeLabel: "Rij",
+          breadcrumbSlot: <span>Kitchen sink › {selectedRow.name}</span>,
           title: selectedRow.name,
           subtitle: "Workshop detail hero",
           isAdmin: false,
@@ -228,6 +232,13 @@ function KitchenSinkWorkspaceInner(): ReactElement {
           }}
         >
           Reset selection & detail
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => setCompactHeader((v) => !v)}
+        >
+          Detail header: {compactHeader ? "compact" : "hero"}
         </Button>
       </Box>
       <TMITableWorkspace

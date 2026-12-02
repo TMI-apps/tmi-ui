@@ -93,6 +93,8 @@ export type {
   DetailPanelHeroHeaderProps,
   DetailHeroCoverMeta,
   DetailPanelHeroCoverEdit,
+  DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderVariant,
 } from "./lesmateriaal-import/tmiTable/DetailPanelHeroHeader.js";
 
 export { DetailPanelHeroStatsStrip } from "./lesmateriaal-import/tmiTable/DetailPanelHeroStatsStrip.js";

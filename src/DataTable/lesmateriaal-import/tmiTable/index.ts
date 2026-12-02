@@ -55,6 +55,8 @@ export type {
   DetailPanelHeroHeaderProps,
   DetailHeroCoverMeta,
   DetailPanelHeroCoverEdit,
+  DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderVariant,
 } from "./DetailPanelHeroHeader.js";
 
 export { DetailPanelHeroStatsStrip } from "./DetailPanelHeroStatsStrip.js";
