@@ -14,7 +14,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import {
   useEffect,
   useLayoutEffect,
@@ -33,13 +33,22 @@ import { COVER_IMAGE_OBJECT_POSITION } from "../shared-theme/defaultTheme.js";
 import { heroReadabilityGradientCss } from "../shared-theme/detailPanelHeroTheme.js";
 import type {
   DetailHeroCoverMeta,
+  DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
 } from "../shared-types/detailPanelHero.types.js";
+import {
+  DETAIL_COMPACT_THUMBNAIL_PX,
+  DetailPanelCompactHeader,
+  detailCompactIconButtonSx,
+} from "./DetailPanelCompactHeader.js";
 import { DetailPanelHeroLeftCluster } from "./DetailPanelHeroLeftCluster.js";
 import { useWorkspaceDetailFullscreen } from "./context/WorkspaceDetailFullscreenContext.js";
 
 export type {
   DetailHeroCoverMeta,
+  DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
 } from "../shared-types/detailPanelHero.types.js";
 
@@ -264,6 +273,8 @@ type HeroActionButtonsProps = {
   deletePending?: boolean;
   /** Extra icon actions immediately before Sluiten (e.g. Start bookmark). */
   railExtraActions?: ReactNode;
+  /** Icon button styling; defaults to the frosted hero overlay buttons. */
+  iconButtonSx?: (theme: Theme) => Record<string, unknown>;
 };
 
 /* eslint-disable-next-line complexity */
@@ -284,6 +295,7 @@ function HeroActionButtons({
   deleteDisabled,
   deletePending,
   railExtraActions = null,
+  iconButtonSx = detailHeroOverlayIconButtonSx,
 }: HeroActionButtonsProps) {
   const showDelete = Boolean(canDelete && onDelete);
   const branchTitle = branchInsteadOfEdit?.title ?? "maak een eigen versie";
@@ -305,7 +317,7 @@ function HeroActionButtons({
               onClick={onSave}
               disabled={saveDisabled || savePending}
               size="small"
-              sx={(t) => detailHeroOverlayIconButtonSx(t)}
+              sx={(t) => iconButtonSx(t)}
             >
               {savePending ? (
                 <CircularProgress size={18} color="inherit" />
@@ -322,7 +334,7 @@ function HeroActionButtons({
           title="Bewerken stoppen (Esc)"
           onClick={onCancelEdit}
           size="small"
-          sx={(t) => detailHeroOverlayIconButtonSx(t)}
+          sx={(t) => iconButtonSx(t)}
         >
           <EditOff />
         </IconButton>
@@ -337,7 +349,7 @@ function HeroActionButtons({
                 branchInsteadOfEdit.disabled || branchInsteadOfEdit.pending
               }
               size="small"
-              sx={(t) => detailHeroOverlayIconButtonSx(t)}
+              sx={(t) => iconButtonSx(t)}
             >
               {branchInsteadOfEdit.pending ? (
                 <CircularProgress size={18} color="inherit" />
@@ -354,7 +366,7 @@ function HeroActionButtons({
           title="Bewerken"
           onClick={onEdit}
           size="small"
-          sx={(t) => detailHeroOverlayIconButtonSx(t)}
+          sx={(t) => iconButtonSx(t)}
         >
           <Edit />
         </IconButton>
@@ -366,7 +378,7 @@ function HeroActionButtons({
           onClick={onDelete}
           disabled={deleteDisabled || deletePending}
           size="small"
-          sx={(t) => detailHeroOverlayIconButtonSx(t)}
+          sx={(t) => iconButtonSx(t)}
         >
           {deletePending ? (
             <CircularProgress size={18} color="inherit" />
@@ -380,7 +392,7 @@ function HeroActionButtons({
         aria-label="Paneel sluiten"
         onClick={onClose}
         size="small"
-        sx={(t) => detailHeroOverlayIconButtonSx(t)}
+        sx={(t) => iconButtonSx(t)}
       >
         <Close />
       </IconButton>
@@ -389,6 +401,22 @@ function HeroActionButtons({
 }
 
 export type DetailPanelHeroHeaderProps = {
+  /**
+   * `"hero"` (default): full-width cover with title and frosted action rails over the image.
+   * `"compact"`: optional path bar, then one row with thumbnail, {@link typeLabel}, title and actions;
+   * `heroBottomSlot` and `statsStrip` render below that row in normal flow.
+   */
+  headerVariant?: DetailPanelHeaderVariant;
+  /** Compact only: small label above the title (e.g. "Les", "Methode"). */
+  typeLabel?: string | null;
+  /** Compact only: path / breadcrumb content in a bar above the header row. */
+  breadcrumbSlot?: ReactNode;
+  /**
+   * Compact only: ⤢/⤡ (groot/klein weergeven) at the right of the path bar.
+   * Omitted → uses the workspace “Tabel verbergen” toggle when available (`lg+` inline detail).
+   * `null` → no toggle.
+   */
+  expandToggle?: DetailPanelHeaderExpandToggle | null;
   loading: boolean;
   recordPresent: boolean;
   title: string;
@@ -438,6 +466,10 @@ export type DetailPanelHeroHeaderProps = {
  */
 /* eslint-disable max-lines-per-function, complexity -- absolute rails, gradient stack, straddling stats card */
 export function DetailPanelHeroHeader({
+  headerVariant = "hero",
+  typeLabel,
+  breadcrumbSlot,
+  expandToggle,
   loading,
   recordPresent,
   title,
@@ -498,7 +530,35 @@ export function DetailPanelHeroHeader({
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     return () => ro.disconnect();
-  }, [onHeroBottomPxChange, loading, recordPresent]);
+  }, [onHeroBottomPxChange, loading, recordPresent, headerVariant]);
+
+  const compact = headerVariant === "compact";
+
+  if (loading && compact) {
+    return (
+      <Box
+        ref={rootRef}
+        sx={{
+          ...overlayRootSx,
+          bgcolor: "background.paper",
+          px: 1.75,
+          py: 1.5,
+        }}
+      >
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+          <Skeleton
+            variant="rounded"
+            width={DETAIL_COMPACT_THUMBNAIL_PX}
+            height={DETAIL_COMPACT_THUMBNAIL_PX}
+          />
+          <Box sx={{ flex: 1 }}>
+            <Skeleton variant="text" width="25%" />
+            <Skeleton variant="text" width="60%" />
+          </Box>
+        </Stack>
+      </Box>
+    );
+  }
 
   if (loading) {
     return (
@@ -519,6 +579,61 @@ export function DetailPanelHeroHeader({
     return (
       <Box ref={rootRef} sx={{ ...overlayRootSx, pointerEvents: "auto" }}>
         <CloseOnlyHeader onClose={onClose} onBack={onBack} />
+      </Box>
+    );
+  }
+
+  const actionButtonsProps: HeroActionButtonsProps = {
+    isAdmin,
+    editMode,
+    onEdit,
+    onCancelEdit,
+    onClose,
+    onSave,
+    saveDisabled,
+    saveDisabledTitle,
+    savePending,
+    hideEditToggle,
+    branchInsteadOfEdit,
+    canDelete,
+    onDelete,
+    deleteDisabled,
+    deletePending,
+    railExtraActions: heroRailExtraActions,
+  };
+
+  if (compact) {
+    return (
+      <Box
+        ref={rootRef}
+        sx={{
+          ...overlayRootSx,
+          pointerEvents: "auto",
+          bgcolor: "background.paper",
+          borderBottom: 1,
+          borderColor: "divider",
+        }}
+      >
+        <DetailPanelCompactHeader
+          title={title}
+          titleLeadingSlot={titleLeadingSlot}
+          subtitle={subtitle}
+          typeLabel={typeLabel}
+          heroImageMeta={heroImageMeta}
+          heroCoverEdit={heroCoverEdit}
+          breadcrumbSlot={breadcrumbSlot}
+          expandToggle={expandToggle}
+          onBack={onBack}
+          centerToolbarSlot={centerToolbarSlot}
+          heroBottomSlot={heroBottomSlot}
+          statsStrip={statsStrip}
+          actions={
+            <HeroActionButtons
+              {...actionButtonsProps}
+              iconButtonSx={detailCompactIconButtonSx}
+            />
+          }
+        />
       </Box>
     );
   }
@@ -634,24 +749,7 @@ export function DetailPanelHeroHeader({
             alignItems: "flex-start",
           }}
         >
-          <HeroActionButtons
-            isAdmin={isAdmin}
-            editMode={editMode}
-            onEdit={onEdit}
-            onCancelEdit={onCancelEdit}
-            onClose={onClose}
-            onSave={onSave}
-            saveDisabled={saveDisabled}
-            saveDisabledTitle={saveDisabledTitle}
-            savePending={savePending}
-            hideEditToggle={hideEditToggle}
-            branchInsteadOfEdit={branchInsteadOfEdit}
-            canDelete={canDelete}
-            onDelete={onDelete}
-            deleteDisabled={deleteDisabled}
-            deletePending={deletePending}
-            railExtraActions={heroRailExtraActions}
-          />
+          <HeroActionButtons {...actionButtonsProps} />
         </Box>
 
         <Box

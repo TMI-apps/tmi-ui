@@ -99,6 +99,7 @@ Read with the [adopt skill](.agents/skills/adopt-from-tmi-ui/SKILL.md). Infer a 
 | Pinned create row   | `rowCreate` (`onCreate` returns row id)                                             | Do not inject a fake `data` row or reuse `ListRowAddButton` |
 | Optimistic feedback | `OptimisticTableFeedbackProvider`                                                   | Do not duplicate pending-row snackbar logic                 |
 | Detail hero / edit  | `TMITableDetailEditPanel`, `DetailPanelHeroHeader`                                  | Do not rebuild hero chrome                                  |
+| Compact detail head | `headerVariant: "compact"` (see Detail header variants)                             | Do not build an app-side header above the panel             |
 | Overlay z-index     | `usePortaledOverlayPopperZIndex` from **this package**                              | Do not add a second `PortaledOverlayStack` context          |
 | Vite dev            | `optimizeDeps.include: ["@tmi-packages/ui"]`                                        | Do not exclude the package                                  |
 | Fill height         | omit `maxHeight` (or `false` for nested)                                            | Do not call deprecated `useTMITableMaxHeight` for fill      |
@@ -120,6 +121,43 @@ Read with the [adopt skill](.agents/skills/adopt-from-tmi-ui/SKILL.md). Infer a 
 | Thumbnails    | `createAirtableAttachmentThumbnailColumn`, `TableRowThumbnailShell`, `AirtableAttachmentThumbnailCell`                                                       |
 | Row actions   | `TableRowActionButton`                                                                                                                                       |
 | Feedback      | `OptimisticTableFeedbackProvider`, `useOptimisticTableFeedback`, `TmiTableLocaleText`                                                                        |
+
+### Detail header variants
+
+`DetailPanelHeroHeader` (and `TMITableDetailEditPanel` via `headerProps`) has two layouts. The default `headerVariant: "hero"` is the full-width cover with the title and frosted icon rails over the image; it is unchanged.
+
+`headerVariant: "compact"` (since 1.13.0) renders:
+
+1. An optional **path bar**: `onBack` (Terug), `breadcrumbSlot` (your path / breadcrumb content), and a ⤢/⤡ button on the right. Pass `expandToggle: { expanded, onToggle, expandLabel?, collapseLabel? }`, or omit it to use the workspace "Tabel verbergen" toggle (`lg+` inline detail); `expandToggle: null` hides it.
+2. **One header row**: a 52 px thumbnail from `heroImageMeta` (with `heroCoverEdit` it is the click / drop target for the cover, with upload and locked states), `typeLabel` above the title, `titleLeadingSlot`, a one-line `subtitle`, `centerToolbarSlot`, then the same actions as the hero: Opslaan, Bewerken stoppen, Bewerken or Eigen versie (`branchInsteadOfEdit`), Verwijderen, `heroRailExtraActions` (favourite, copy, your menu), Sluiten.
+3. `heroBottomSlot` (status, versions, chips, tabs) and `statsStrip` below the row in normal flow.
+
+The panel body is padded under the header through `onHeroBottomPxChange`, as with the hero.
+
+```tsx
+<TMITableDetailEditPanel
+  headerProps={{
+    headerVariant: "compact",
+    typeLabel: "Les",
+    breadcrumbSlot: <MyBreadcrumbs />,
+    title,
+    heroImageMeta,
+    heroCoverEdit,
+    heroBottomSlot: <StatusAndVersions />,
+    heroRailExtraActions: <MyFavoriteCopyAndMenu />,
+    isAdmin,
+    editMode,
+    onEdit,
+    onSave,
+    onCancelEdit,
+    onClose,
+  }}
+  detailTransitioning={false}
+  detailError={null}
+>
+  {body}
+</TMITableDetailEditPanel>
+```
 
 ### Deprecated public names (1.x)
 

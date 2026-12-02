@@ -140,6 +140,8 @@ export type {
   DataTableTruncatedOverflowProps,
   DataTableTruncatedTextProps,
   DetailHeroCoverMeta,
+  DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
   DetailPanelHeroHeaderProps,
   DetailPanelHeroStatItem,
