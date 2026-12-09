@@ -56,6 +56,7 @@ export type {
   DetailHeroCoverMeta,
   DetailPanelHeroCoverEdit,
   DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderMenuItem,
   DetailPanelHeaderVariant,
 } from "./DetailPanelHeroHeader.js";
 

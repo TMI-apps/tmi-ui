@@ -33,7 +33,7 @@ export function DatabaseViewerScopeSummaryHeaderTrigger({
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        borderRadius: 1,
+        borderRadius: "50%",
         outlineOffset: 2,
         "&:focus-visible": {
           outline: (t) => `2px solid ${t.palette.primary.main}`,

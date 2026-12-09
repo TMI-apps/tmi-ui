@@ -94,6 +94,7 @@ export type {
   DetailHeroCoverMeta,
   DetailPanelHeroCoverEdit,
   DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderMenuItem,
   DetailPanelHeaderVariant,
 } from "./lesmateriaal-import/tmiTable/DetailPanelHeroHeader.js";
 

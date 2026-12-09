@@ -186,14 +186,8 @@ function RowStyleMultiSelectSelectedRowItem({
             event.stopPropagation();
             onRemove(row.id);
           }}
-          sx={{
-            px: 1.25,
-            borderRadius: 0,
-            height: "100%",
-            minHeight: "100%",
-            alignSelf: "stretch",
-            minWidth: 40,
-          }}
+          shape="round"
+          sx={{ mx: 0.5 }}
         >
           <DeleteOutline fontSize="small" />
         </TableRowActionButton>

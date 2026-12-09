@@ -134,7 +134,8 @@ export function DatabaseViewerTreeCellContent<TData extends object>({
                 ? "Onderliggende items inklappen"
                 : "Onderliggende items uitklappen"
           }
-          sx={{ mr: 0.5, px: 1, flexShrink: 0 }}
+          shape="round"
+          sx={{ mr: 0.5 }}
         >
           <DatabaseViewerTreeCellChevrons
             isPartial={isPartial}

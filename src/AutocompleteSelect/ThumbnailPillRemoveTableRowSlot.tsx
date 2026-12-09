@@ -24,7 +24,8 @@ export function ThumbnailPillRemoveTableRowSlot({
         event.stopPropagation();
         onRemove();
       }}
-      sx={THUMBNAIL_PILL_REMOVE_ACTION_SX}
+      shape="round"
+      sx={{ mx: 0.25 }}
     >
       <Delete fontSize="small" />
     </TableRowActionButton>
