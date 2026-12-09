@@ -35,6 +35,13 @@ export interface TableRowActionButtonProps {
   href?: string;
   target?: string;
   rel?: string;
+  /**
+   * `"segment"` (default): full-height button that inherits the row corners.
+   * `"round"`: centred round icon button (`roundSizePx`, default 32) — use for icon-only actions.
+   */
+  shape?: "segment" | "round";
+  /** Diameter for `shape="round"`. Default 32. */
+  roundSizePx?: number;
 }
 
 export function TableRowActionButton({
@@ -49,7 +56,10 @@ export function TableRowActionButton({
   href,
   target,
   rel,
+  shape = "segment",
+  roundSizePx = 32,
 }: TableRowActionButtonProps) {
+  const round = shape === "round";
   const controlledOpenProps = tooltipOpen === false ? { open: false } : {};
   const anchorProps = href
     ? { component: "a" as const, href, target, rel }
@@ -66,12 +76,13 @@ export function TableRowActionButton({
         component="span"
         sx={{
           display: "flex",
-          alignItems: "stretch",
+          alignItems: round ? "center" : "stretch",
           height: "100%",
           alignSelf: "stretch",
           lineHeight: 0,
-          overflow: "hidden",
-          borderRadius: "inherit",
+          ...(round
+            ? { flexShrink: 0 }
+            : { overflow: "hidden", borderRadius: "inherit" }),
         }}
       >
         <ButtonBase
@@ -123,6 +134,17 @@ export function TableRowActionButton({
               "&.Mui-disabled": {
                 opacity: theme.palette.action.disabledOpacity,
               },
+              ...(round
+                ? {
+                    width: roundSizePx,
+                    minWidth: roundSizePx,
+                    height: roundSizePx,
+                    minHeight: roundSizePx,
+                    alignSelf: "center",
+                    px: 0,
+                    borderRadius: "50%",
+                  }
+                : {}),
             }),
             ...(sx ? (Array.isArray(sx) ? sx : [sx]) : []),
           ]}

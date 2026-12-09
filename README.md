@@ -270,7 +270,7 @@ Server infinite query: map to `{ hasNextPage, isFetchingNextPage, fetchNextPage,
 
 `TableRowThumbnailShell` defaults to `loading="lazy"`. On a `rowReorder` table pass `imgLoading="eager"` so a thumbnail that mounts during the drag does not stay on the em-dash placeholder after drop.
 
-Body cells are a **48px** stretch band (`p: 0`). `TableRowActionButton` fills that height (chevrons, icon columns, custom actions). Default content keeps a 16px horizontal inset; set `meta.fullHeightInteractive`, `iconSurrogateCell`, or `isTreeColumn` to drop it. Do not set `fullHeightInteractive` on plain text columns.
+Body cells are a **48px** stretch band (`p: 0`). `TableRowActionButton` fills that height (chevrons, icon columns, custom actions). Default content keeps a 16px horizontal inset; set `meta.fullHeightInteractive`, `iconSurrogateCell`, or `isTreeColumn` to drop it. Do not set `fullHeightInteractive` on plain text columns. For icon-only actions pass `shape="round"` (32 px round button, `roundSizePx` to change it; since 1.14.0) so they match the round icon buttons elsewhere; the package's own tree chevron and remove buttons use it. The default `shape="segment"` is unchanged.
 
 ### Pinned create row
 

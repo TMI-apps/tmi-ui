@@ -46,6 +46,8 @@ export type DetailPanelHeaderMenuItem = {
    */
   onClick: (anchorEl: HTMLElement) => void;
   disabled?: boolean;
+  /** Why the item is disabled; shown as its second line while `disabled`. */
+  disabledTitle?: string;
   /** Shows a spinner instead of the icon and disables the item. */
   pending?: boolean;
   /** Highlights the item (e.g. favourite is on). */

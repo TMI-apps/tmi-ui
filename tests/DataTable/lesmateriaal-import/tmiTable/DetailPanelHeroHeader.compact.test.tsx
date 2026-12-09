@@ -285,7 +285,13 @@ describe("DetailPanelHeroHeader headerVariant", () => {
             onDelete: vi.fn(),
             headerMenuItems: [
               { id: "fav", label: "Favoriet", onClick: onFavorite },
-              { id: "off", label: "Uit", onClick: vi.fn(), disabled: true },
+              {
+                id: "off",
+                label: "Uit",
+                onClick: vi.fn(),
+                disabled: true,
+                disabledTitle: "Alleen voor eigenaar",
+              },
             ],
           })}
         />,
@@ -300,10 +306,11 @@ describe("DetailPanelHeroHeader headerVariant", () => {
     expect(screen.queryByRole("menuitem", { name: "Favoriet" })).toBeNull();
     const more = screen.getByRole("button", { name: "Meer acties" });
     await user.click(more);
-    expect(screen.getByRole("menuitem", { name: "Uit" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: /^Uit/ })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
+    expect(screen.getByText("Alleen voor eigenaar")).toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Favoriet" }));
     expect(onFavorite).toHaveBeenCalledWith(more);
   });

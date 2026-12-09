@@ -118,6 +118,7 @@ function KitchenSinkWorkspaceInner(): ReactElement {
         },
         cell: ({ row }) => (
           <TableRowActionButton
+            shape="round"
             title="Row action"
             aria-label={`Action for ${row.original.name}`}
             onClick={(event) => {

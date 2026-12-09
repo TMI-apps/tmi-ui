@@ -76,7 +76,14 @@ export function DetailPanelHeaderOverflowMenu({
                   )}
                 </ListItemIcon>
               ) : null}
-              <ListItemText primary={item.label} secondary={item.secondary} />
+              <ListItemText
+                primary={item.label}
+                secondary={
+                  item.disabled && item.disabledTitle
+                    ? item.disabledTitle
+                    : item.secondary
+                }
+              />
             </MenuItem>
           </Fragment>
         ))}
