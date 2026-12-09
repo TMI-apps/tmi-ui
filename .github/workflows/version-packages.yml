@@ -1,6 +1,7 @@
 # Consumes changesets and commits version + changelog to `main` (no second PR for that step).
-# After a version commit, calls Publish as a reusable workflow so npm does not depend on
-# a PAT tag-push (GITHUB_TOKEN tag pushes do not start other workflows).
+# After a version commit, dispatches Publish (workflow_dispatch). A GITHUB_TOKEN tag push does
+# not start other workflows, but a workflow_dispatch does. Publish must run as its own
+# workflow (not workflow_call) so npm Trusted Publishing matches the filename publish.yml.
 
 name: Version packages
 
@@ -16,7 +17,6 @@ concurrency:
 permissions:
   contents: write
   pull-requests: read
-  id-token: write
 
 jobs:
   version:
@@ -97,13 +97,20 @@ jobs:
           echo "publish_ref=${COMMIT_HASH}" >> "$GITHUB_OUTPUT"
 
   publish:
-    name: Publish
+    name: Dispatch Publish
     needs: version
     if: needs.version.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/publish.yml
-    secrets: inherit
-    with:
-      checkout_ref: ${{ needs.version.outputs.publish_ref }}
+      actions: write
+    steps:
+      - name: Start publish.yml for the version commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_REF: ${{ needs.version.outputs.publish_ref }}
+        run: |
+          gh workflow run publish.yml \
+            --repo "${{ github.repository }}" \
+            --ref main \
+            -f reason="auto after version packages" \
+            -f checkout_ref="${PUBLISH_REF}"

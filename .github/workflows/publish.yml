@@ -1,21 +1,16 @@
 # Publish to the public npm registry.
 #
 # Triggers:
-# - Version packages calls this as a reusable workflow after it bumps + tags (auto-publish).
+# - Version packages dispatches this workflow after it bumps + tags (auto-publish).
 # - Push of a v* tag (manual tag from a maintainer machine).
 # - workflow_dispatch (fallback / retry).
 #
-# Auth: npm Trusted Publisher (OIDC) when NPM_TOKEN is unset. Repository secret NPM_TOKEN
-# is used as a fallback (workflow_call must use secrets: inherit from the caller).
+# Auth: npm Trusted Publishing (OIDC) only, no npm token. The trusted publisher on npmjs.com
+# is configured for this file (publish.yml). Do NOT call this file as a reusable workflow
+# (workflow_call): npm then checks the caller's filename and the publish fails with E404.
 name: Publish
 
 on:
-  workflow_call:
-    inputs:
-      checkout_ref:
-        description: Git SHA or tag to check out and publish
-        type: string
-        required: true
   push:
     tags:
       - "v*"
@@ -25,6 +20,10 @@ on:
         description: "Why run (e.g. manual after tag)"
         required: false
         default: "manual"
+      checkout_ref:
+        description: "Git SHA or tag to publish (empty = the selected branch head)"
+        required: false
+        default: ""
 
 jobs:
   publish:
@@ -63,7 +62,6 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance --no-git-checks
+      # npm >= 11.5.1 is required for OIDC; Node 24 ships a recent enough npm.
+      - name: Publish to npm (Trusted Publishing / OIDC)
+        run: npm publish --access public --provenance
