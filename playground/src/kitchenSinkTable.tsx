@@ -25,6 +25,9 @@ import {
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table";
 import { Box, Button, Typography } from "@mui/material";
+import ContentCopy from "@mui/icons-material/ContentCopy";
+import History from "@mui/icons-material/History";
+import StarBorder from "@mui/icons-material/StarBorder";
 import {
   useCallback,
   useMemo,
@@ -191,7 +194,31 @@ function KitchenSinkWorkspaceInner(): ReactElement {
           breadcrumbSlot: <span>Kitchen sink › {selectedRow.name}</span>,
           title: selectedRow.name,
           subtitle: "Workshop detail hero",
-          isAdmin: false,
+          onEdit: () => {},
+          canDelete: true,
+          onDelete: () => {},
+          headerMenuItems: [
+            {
+              id: "favorite",
+              label: "Favoriet",
+              icon: <StarBorder fontSize="small" />,
+              onClick: () => {},
+            },
+            {
+              id: "copy",
+              label: "Kopie maken",
+              icon: <ContentCopy fontSize="small" />,
+              onClick: () => {},
+            },
+            {
+              id: "versions",
+              label: "Versies",
+              icon: <History fontSize="small" />,
+              onClick: () => {},
+              dividerBefore: true,
+            },
+          ],
+          isAdmin: true,
           onClose: closeDetail,
           statsStrip: (
             <DetailPanelHeroStatsStrip

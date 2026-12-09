@@ -129,10 +129,32 @@ Read with the [adopt skill](.agents/skills/adopt-from-tmi-ui/SKILL.md). Infer a 
 `headerVariant: "compact"` (since 1.13.0) renders:
 
 1. An optional **path bar**: `onBack` (Terug), `breadcrumbSlot` (your path / breadcrumb content), and a ⤢/⤡ button on the right. Pass `expandToggle: { expanded, onToggle, expandLabel?, collapseLabel? }`, or omit it to use the workspace "Tabel verbergen" toggle (`lg+` inline detail); `expandToggle: null` hides it.
-2. **One header row**: a 52 px thumbnail from `heroImageMeta` (with `heroCoverEdit` it is the click / drop target for the cover, with upload and locked states), `typeLabel` above the title, `titleLeadingSlot`, a one-line `subtitle`, `centerToolbarSlot`, then the same actions as the hero: Opslaan, Bewerken stoppen, Bewerken or Eigen versie (`branchInsteadOfEdit`), Verwijderen, `heroRailExtraActions` (favourite, copy, your menu), Sluiten.
-3. `heroBottomSlot` (status, versions, chips, tabs) and `statsStrip` below the row in normal flow.
+2. **One header row**: a 52 px thumbnail from `heroImageMeta` (with `heroCoverEdit` it is the click / drop target for the cover, with upload and locked states), `typeLabel` above the title, `titleLeadingSlot`, a one-line `subtitle`, `centerToolbarSlot`, then round icon buttons: Bewerken (in edit mode Opslaan and Bewerken stoppen), Verwijderen, the ⋮ menu, Sluiten.
+3. `heroBottomSlot` (status, chips) and `statsStrip` below the row in normal flow. With a `statsStrip` there is no divider under the header: the stats card already separates it from the body.
 
 The panel body is padded under the header through `onHeroBottomPxChange`, as with the hero.
+
+#### ⋮ menu (since 1.14.0)
+
+Only Bewerken, Verwijderen and Sluiten sit outside the menu. Pass every other action (favourite, copy, share, versions) as `headerMenuItems`:
+
+```ts
+type DetailPanelHeaderMenuItem = {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  secondary?: string;
+  onClick: (anchorEl: HTMLElement) => void; // anchorEl = the ⋮ button
+  disabled?: boolean;
+  pending?: boolean; // spinner, disabled
+  selected?: boolean;
+  dividerBefore?: boolean;
+};
+```
+
+The menu closes before `onClick` runs, so you can open your own popover (e.g. a version picker) on `anchorEl`. In `compact`, "Maak een eigen versie" (`branchInsteadOfEdit`) goes into this menu automatically; in the hero it stays an icon button. The hero shows the ⋮ only when `headerMenuItems` is non-empty. `heroRailExtraActions` still renders outside the menu for backwards compatibility; in `compact`, prefer `headerMenuItems`.
+
+All header icon buttons are round (compact, path bar and hero).
 
 ```tsx
 <TMITableDetailEditPanel
@@ -143,8 +165,28 @@ The panel body is padded under the header through `onHeroBottomPxChange`, as wit
     title,
     heroImageMeta,
     heroCoverEdit,
-    heroBottomSlot: <StatusAndVersions />,
-    heroRailExtraActions: <MyFavoriteCopyAndMenu />,
+    heroBottomSlot: <Status />,
+    headerMenuItems: [
+      {
+        id: "fav",
+        label: "Favoriet",
+        icon: <StarBorder fontSize="small" />,
+        onClick: toggleFavorite,
+      },
+      {
+        id: "copy",
+        label: "Kopie maken",
+        icon: <ContentCopy fontSize="small" />,
+        onClick: copy,
+      },
+      {
+        id: "versions",
+        label: "Versies",
+        icon: <History fontSize="small" />,
+        onClick: openVersionPicker,
+        dividerBefore: true,
+      },
+    ],
     isAdmin,
     editMode,
     onEdit,

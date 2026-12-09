@@ -141,6 +141,7 @@ export type {
   DataTableTruncatedTextProps,
   DetailHeroCoverMeta,
   DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderMenuItem,
   DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
   DetailPanelHeroHeaderProps,

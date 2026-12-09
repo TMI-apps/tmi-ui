@@ -28,14 +28,14 @@ export const DETAIL_COMPACT_THUMBNAIL_PX = 52;
 const DEFAULT_EXPAND_LABEL = "Groot weergeven";
 const DEFAULT_COLLAPSE_LABEL = "Klein weergeven";
 
-/** Plain (non-frosted) icon buttons for the compact header row. */
+/** Plain (non-frosted) round icon buttons for the compact header row. */
 export function detailCompactIconButtonSx(theme: Theme) {
   const size = theme.detailPanelHero?.overlay?.iconButtonPx ?? 36;
   return {
     p: 0.5,
     width: size,
     height: size,
-    borderRadius: `${Number(theme.shape.borderRadius)}px`,
+    borderRadius: "50%",
     color: theme.palette.text.secondary,
     border: `1px solid ${theme.palette.divider}`,
     "&:hover": { bgcolor: theme.palette.action.hover },

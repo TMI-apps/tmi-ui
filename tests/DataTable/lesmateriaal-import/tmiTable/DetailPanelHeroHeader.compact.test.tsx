@@ -273,4 +273,127 @@ describe("DetailPanelHeroHeader headerVariant", () => {
       "Alleen de eigenaar",
     );
   });
+  it("puts headerMenuItems in a ⋮ menu and passes the ⋮ button as anchor", async () => {
+    const user = userEvent.setup();
+    const onFavorite = vi.fn();
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerVariant: "compact",
+            canDelete: true,
+            onDelete: vi.fn(),
+            headerMenuItems: [
+              { id: "fav", label: "Favoriet", onClick: onFavorite },
+              { id: "off", label: "Uit", onClick: vi.fn(), disabled: true },
+            ],
+          })}
+        />,
+      ),
+    );
+    expect(
+      screen.getByRole("button", { name: "Bewerken" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Verwijderen" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Favoriet" })).toBeNull();
+    const more = screen.getByRole("button", { name: "Meer acties" });
+    await user.click(more);
+    expect(screen.getByRole("menuitem", { name: "Uit" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Favoriet" }));
+    expect(onFavorite).toHaveBeenCalledWith(more);
+  });
+
+  it("renders no ⋮ button without menu items", () => {
+    render(
+      withTheme(
+        <DetailPanelHeroHeader {...baseProps({ headerVariant: "compact" })} />,
+      ),
+    );
+    expect(screen.queryByRole("button", { name: "Meer acties" })).toBeNull();
+  });
+
+  it("moves Eigen versie into the ⋮ menu in compact", async () => {
+    const user = userEvent.setup();
+    const onBranch = vi.fn();
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerVariant: "compact",
+            isAdmin: false,
+            branchInsteadOfEdit: { onClick: onBranch },
+          })}
+        />,
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Maak een eigen versie" }),
+    ).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Meer acties" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Maak een eigen versie" }),
+    );
+    expect(onBranch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps Eigen versie as an icon button in the hero", () => {
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            isAdmin: false,
+            branchInsteadOfEdit: { onClick: vi.fn() },
+          })}
+        />,
+      ),
+    );
+    expect(
+      screen.getByRole("button", { name: "Maak een eigen versie" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Meer acties" })).toBeNull();
+  });
+
+  it("shows the ⋮ menu in the hero when headerMenuItems are passed", () => {
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerMenuItems: [{ id: "a", label: "A", onClick: vi.fn() }],
+          })}
+        />,
+      ),
+    );
+    expect(
+      screen.getByRole("button", { name: "Meer acties" }),
+    ).toBeInTheDocument();
+  });
+
+  it("drops the divider under the compact header when a stats strip is shown", () => {
+    const { container, rerender } = render(
+      withTheme(
+        <DetailPanelHeroHeader {...baseProps({ headerVariant: "compact" })} />,
+      ),
+    );
+    expect(
+      container.querySelector('[data-compact-header-divider="true"]'),
+    ).not.toBeNull();
+    rerender(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerVariant: "compact",
+            statsStrip: <div>Tijdsduur</div>,
+          })}
+        />,
+      ),
+    );
+    expect(
+      container.querySelector('[data-compact-header-divider="true"]'),
+    ).toBeNull();
+  });
 });

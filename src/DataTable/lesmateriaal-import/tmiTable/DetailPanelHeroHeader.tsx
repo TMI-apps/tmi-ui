@@ -34,9 +34,11 @@ import { heroReadabilityGradientCss } from "../shared-theme/detailPanelHeroTheme
 import type {
   DetailHeroCoverMeta,
   DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderMenuItem,
   DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
 } from "../shared-types/detailPanelHero.types.js";
+import { DetailPanelHeaderOverflowMenu } from "./DetailPanelHeaderOverflowMenu.js";
 import {
   DETAIL_COMPACT_THUMBNAIL_PX,
   DetailPanelCompactHeader,
@@ -48,6 +50,7 @@ import { useWorkspaceDetailFullscreen } from "./context/WorkspaceDetailFullscree
 export type {
   DetailHeroCoverMeta,
   DetailPanelHeaderExpandToggle,
+  DetailPanelHeaderMenuItem,
   DetailPanelHeaderVariant,
   DetailPanelHeroCoverEdit,
 } from "../shared-types/detailPanelHero.types.js";
@@ -275,6 +278,10 @@ type HeroActionButtonsProps = {
   railExtraActions?: ReactNode;
   /** Icon button styling; defaults to the frosted hero overlay buttons. */
   iconButtonSx?: (theme: Theme) => Record<string, unknown>;
+  /** Items for the ⋮ menu (rendered just before Sluiten when non-empty). */
+  menuItems?: DetailPanelHeaderMenuItem[];
+  /** Put "Maak een eigen versie" in the ⋮ menu instead of an icon button. */
+  branchInMenu?: boolean;
 };
 
 /* eslint-disable-next-line complexity */
@@ -296,9 +303,34 @@ function HeroActionButtons({
   deletePending,
   railExtraActions = null,
   iconButtonSx = detailHeroOverlayIconButtonSx,
+  menuItems,
+  branchInMenu = false,
 }: HeroActionButtonsProps) {
   const showDelete = Boolean(canDelete && onDelete);
   const branchTitle = branchInsteadOfEdit?.title ?? "maak een eigen versie";
+  const showBranch = Boolean(
+    !hideEditToggle && !editMode && branchInsteadOfEdit,
+  );
+  const overflowItems: DetailPanelHeaderMenuItem[] = [
+    ...(showBranch && branchInMenu && branchInsteadOfEdit
+      ? [
+          {
+            id: "__branch",
+            label: "Maak een eigen versie",
+            secondary:
+              branchInsteadOfEdit.title &&
+              branchInsteadOfEdit.title !== "Maak een eigen versie"
+                ? branchInsteadOfEdit.title
+                : undefined,
+            icon: <AccountTree fontSize="small" />,
+            onClick: () => branchInsteadOfEdit.onClick(),
+            disabled: branchInsteadOfEdit.disabled,
+            pending: branchInsteadOfEdit.pending,
+          },
+        ]
+      : []),
+    ...(menuItems ?? []),
+  ];
   return (
     <Stack
       direction="row"
@@ -339,7 +371,7 @@ function HeroActionButtons({
           <EditOff />
         </IconButton>
       ) : null}
-      {!hideEditToggle && !editMode && branchInsteadOfEdit ? (
+      {showBranch && !branchInMenu && branchInsteadOfEdit ? (
         <Tooltip title={branchTitle}>
           <span>
             <IconButton
@@ -388,6 +420,10 @@ function HeroActionButtons({
         </IconButton>
       ) : null}
       {railExtraActions}
+      <DetailPanelHeaderOverflowMenu
+        items={overflowItems}
+        iconButtonSx={iconButtonSx}
+      />
       <IconButton
         aria-label="Paneel sluiten"
         onClick={onClose}
@@ -451,8 +487,16 @@ export type DetailPanelHeroHeaderProps = {
   onDelete?: () => void;
   deleteDisabled?: boolean;
   deletePending?: boolean;
-  /** Extra top-right rail controls before Sluiten (e.g. bookmark). */
+  /**
+   * Extra top-right rail controls before Sluiten (e.g. bookmark). In `compact`, prefer
+   * {@link headerMenuItems}: only Bewerken, Verwijderen and Sluiten belong outside the ⋮ menu.
+   */
   heroRailExtraActions?: ReactNode;
+  /**
+   * Actions in a round ⋮ menu just before Sluiten (both variants; no ⋮ when empty).
+   * In `compact`, "Maak een eigen versie" (`branchInsteadOfEdit`) is added to this menu automatically.
+   */
+  headerMenuItems?: DetailPanelHeaderMenuItem[];
   /**
    * Fired when the painted bottom edge of the hero stack changes (hero + optional straddling stats strip).
    * Pass to the scroll body’s top padding so content starts flush under the stats card.
@@ -497,6 +541,7 @@ export function DetailPanelHeroHeader({
   deleteDisabled,
   deletePending,
   heroRailExtraActions,
+  headerMenuItems,
   onHeroBottomPxChange,
 }: DetailPanelHeroHeaderProps) {
   const theme = useTheme();
@@ -600,6 +645,7 @@ export function DetailPanelHeroHeader({
     deleteDisabled,
     deletePending,
     railExtraActions: heroRailExtraActions,
+    menuItems: headerMenuItems,
   };
 
   if (compact) {
@@ -610,9 +656,10 @@ export function DetailPanelHeroHeader({
           ...overlayRootSx,
           pointerEvents: "auto",
           bgcolor: "background.paper",
-          borderBottom: 1,
-          borderColor: "divider",
+          // The stats card already separates header from body; no extra rule under it.
+          ...(statsStrip ? {} : { borderBottom: 1, borderColor: "divider" }),
         }}
+        data-compact-header-divider={statsStrip ? undefined : "true"}
       >
         <DetailPanelCompactHeader
           title={title}
@@ -631,6 +678,7 @@ export function DetailPanelHeroHeader({
             <HeroActionButtons
               {...actionButtonsProps}
               iconButtonSx={detailCompactIconButtonSx}
+              branchInMenu
             />
           }
         />
