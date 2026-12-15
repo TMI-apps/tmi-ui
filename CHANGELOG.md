@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0
+
+### Minor Changes
+
+- [#22](https://github.com/TMI-apps/tmi-ui/pull/22) [`7dede40`](https://github.com/TMI-apps/tmi-ui/commit/7dede40454d133033593fee71f3270bc64704b0d) Thanks [@TomFranse](https://github.com/TomFranse)! - Compact detail header: Sluiten moves from the header row to the far right of the path bar (after ⤢/⤡), and the path bar now always shows when there is a close action. The ⋮ header menu now opens above workspace detail drawers instead of behind them.
+
 ## 1.14.0
 
 ### Minor Changes
