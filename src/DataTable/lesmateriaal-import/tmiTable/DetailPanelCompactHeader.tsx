@@ -1,4 +1,5 @@
 import ArrowBack from "@mui/icons-material/ArrowBack";
+import Close from "@mui/icons-material/Close";
 import CloseFullscreen from "@mui/icons-material/CloseFullscreen";
 import Lock from "@mui/icons-material/Lock";
 import OpenInFull from "@mui/icons-material/OpenInFull";
@@ -205,6 +206,8 @@ export type DetailPanelCompactHeaderProps = {
   breadcrumbSlot?: ReactNode;
   expandToggle?: DetailPanelHeaderExpandToggle | null;
   onBack?: () => void;
+  /** Close button at the far right of the path bar (after the ⤢/⤡ toggle). */
+  onClose?: () => void;
   /** Right-aligned action buttons (rendered by the parent header). */
   actions: ReactNode;
   centerToolbarSlot?: ReactNode;
@@ -213,7 +216,7 @@ export type DetailPanelCompactHeaderProps = {
 };
 
 /**
- * Compact detail header: optional path bar (breadcrumb + ⤢/⤡), then one row with
+ * Compact detail header: optional path bar (breadcrumb + ⤢/⤡ + close), then one row with
  * thumbnail, type, title and actions, then optional meta / stats rows in normal flow.
  * Internal — consumers opt in through `DetailPanelHeroHeader` `headerVariant="compact"`.
  */
@@ -227,6 +230,7 @@ export function DetailPanelCompactHeader({
   breadcrumbSlot,
   expandToggle,
   onBack,
+  onClose,
   actions,
   centerToolbarSlot,
   heroBottomSlot,
@@ -234,7 +238,7 @@ export function DetailPanelCompactHeader({
 }: DetailPanelCompactHeaderProps) {
   const theme = useTheme();
   const toggle = useResolvedExpandToggle(expandToggle);
-  const showPathBar = Boolean(breadcrumbSlot || toggle || onBack);
+  const showPathBar = Boolean(breadcrumbSlot || toggle || onBack || onClose);
   const toggleLabel = toggle
     ? toggle.expanded
       ? (toggle.collapseLabel ?? DEFAULT_COLLAPSE_LABEL)
@@ -295,6 +299,20 @@ export function DetailPanelCompactHeader({
                 )}
               </IconButton>
             </Tooltip>
+          ) : null}
+          {onClose ? (
+            <IconButton
+              aria-label="Paneel sluiten"
+              onClick={onClose}
+              size="small"
+              sx={(t) => ({
+                ...detailCompactIconButtonSx(t),
+                width: 28,
+                height: 28,
+              })}
+            >
+              <Close fontSize="small" />
+            </IconButton>
           ) : null}
         </Stack>
       ) : null}

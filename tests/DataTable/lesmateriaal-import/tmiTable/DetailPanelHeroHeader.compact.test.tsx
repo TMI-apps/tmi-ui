@@ -1,6 +1,6 @@
 import { createRef, type ReactNode } from "react";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -197,7 +197,8 @@ describe("DetailPanelHeroHeader headerVariant", () => {
     expect(
       screen.queryByRole("button", { name: "Groot weergeven" }),
     ).toBeNull();
-    expect(screen.queryByTestId("detail-compact-path-bar")).toBeNull();
+    // The path bar stays for Sluiten, without the ⤢/⤡ button.
+    expect(screen.getByTestId("detail-compact-path-bar")).toBeInTheDocument();
   });
 
   it("shows Terug in the path bar when onBack is set", async () => {
@@ -378,6 +379,82 @@ describe("DetailPanelHeroHeader headerVariant", () => {
     expect(
       screen.getByRole("button", { name: "Meer acties" }),
     ).toBeInTheDocument();
+  });
+
+  it("puts Sluiten at the far right of the path bar in compact, after ⤢/⤡", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerVariant: "compact",
+            onClose,
+            breadcrumbSlot: <span>Bibliotheek</span>,
+            expandToggle: { expanded: false, onToggle: vi.fn() },
+          })}
+        />,
+      ),
+    );
+    const pathBar = screen.getByTestId("detail-compact-path-bar");
+    const closeButtons = screen.getAllByRole("button", {
+      name: "Paneel sluiten",
+    });
+    expect(closeButtons).toHaveLength(1);
+    expect(pathBar).toContainElement(closeButtons[0]);
+    const pathButtons = pathBar.querySelectorAll("button");
+    expect(pathButtons[pathButtons.length - 1]).toBe(closeButtons[0]);
+    expect(pathButtons[pathButtons.length - 2]).toHaveAttribute(
+      "aria-label",
+      "Groot weergeven",
+    );
+    await user.click(closeButtons[0]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the path bar with only Sluiten when there is no breadcrumb or toggle", () => {
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({ headerVariant: "compact", expandToggle: null })}
+        />,
+      ),
+    );
+    const pathBar = screen.getByTestId("detail-compact-path-bar");
+    expect(pathBar.querySelectorAll("button")).toHaveLength(1);
+    expect(
+      within(pathBar).getByRole("button", { name: "Paneel sluiten" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps Sluiten in the hero rail (no path bar) in the hero layout", () => {
+    render(withTheme(<DetailPanelHeroHeader {...baseProps()} />));
+    expect(screen.queryByTestId("detail-compact-path-bar")).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: "Paneel sluiten" }),
+    ).toHaveLength(1);
+  });
+
+  it("opens the ⋮ menu above the workspace detail drawer", async () => {
+    const user = userEvent.setup();
+    render(
+      withTheme(
+        <DetailPanelHeroHeader
+          {...baseProps({
+            headerVariant: "compact",
+            headerMenuItems: [{ id: "a", label: "A", onClick: vi.fn() }],
+          })}
+        />,
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Meer acties" }));
+    const menu = await screen.findByRole("menu");
+    const root = menu.closest(".MuiPopover-root, .MuiMenu-root");
+    expect(root).not.toBeNull();
+    // Workspace detail Drawer sits at modal + 3; the menu must be above it.
+    expect(getComputedStyle(root as Element).zIndex).toBe(
+      String(theme.zIndex.modal + 4),
+    );
   });
 
   it("drops the divider under the compact header when a stats strip is shown", () => {
