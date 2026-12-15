@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import { Fragment, useId, useState } from "react";
+import { useWorkspaceDrawerOverlayZIndex } from "../shared-context/PortaledOverlayStackContext.js";
 import type { DetailPanelHeaderMenuItem } from "../shared-types/detailPanelHero.types.js";
 
 const MENU_LABEL = "Meer acties";
@@ -30,6 +31,8 @@ export function DetailPanelHeaderOverflowMenu({
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const menuId = useId();
   const open = Boolean(anchorEl);
+  // Above the workspace detail Drawer (modal + 3), same tier as UnsavedChangesDialog.
+  const overlayZ = useWorkspaceDrawerOverlayZIndex();
   if (items.length === 0) return null;
 
   return (
@@ -54,6 +57,7 @@ export function DetailPanelHeaderOverflowMenu({
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
+        slotProps={{ root: { sx: { zIndex: overlayZ } } }}
       >
         {items.map((item, index) => (
           <Fragment key={item.id}>

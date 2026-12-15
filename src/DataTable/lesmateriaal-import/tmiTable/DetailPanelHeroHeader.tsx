@@ -282,6 +282,8 @@ type HeroActionButtonsProps = {
   menuItems?: DetailPanelHeaderMenuItem[];
   /** Put "Maak een eigen versie" in the ⋮ menu instead of an icon button. */
   branchInMenu?: boolean;
+  /** Leave out Sluiten (compact renders it in the path bar instead). */
+  hideClose?: boolean;
 };
 
 /* eslint-disable-next-line complexity */
@@ -305,6 +307,7 @@ function HeroActionButtons({
   iconButtonSx = detailHeroOverlayIconButtonSx,
   menuItems,
   branchInMenu = false,
+  hideClose = false,
 }: HeroActionButtonsProps) {
   const showDelete = Boolean(canDelete && onDelete);
   const branchTitle = branchInsteadOfEdit?.title ?? "maak een eigen versie";
@@ -424,14 +427,16 @@ function HeroActionButtons({
         items={overflowItems}
         iconButtonSx={iconButtonSx}
       />
-      <IconButton
-        aria-label="Paneel sluiten"
-        onClick={onClose}
-        size="small"
-        sx={(t) => iconButtonSx(t)}
-      >
-        <Close />
-      </IconButton>
+      {hideClose ? null : (
+        <IconButton
+          aria-label="Paneel sluiten"
+          onClick={onClose}
+          size="small"
+          sx={(t) => iconButtonSx(t)}
+        >
+          <Close />
+        </IconButton>
+      )}
     </Stack>
   );
 }
@@ -671,6 +676,7 @@ export function DetailPanelHeroHeader({
           breadcrumbSlot={breadcrumbSlot}
           expandToggle={expandToggle}
           onBack={onBack}
+          onClose={onClose}
           centerToolbarSlot={centerToolbarSlot}
           heroBottomSlot={heroBottomSlot}
           statsStrip={statsStrip}
@@ -679,6 +685,7 @@ export function DetailPanelHeroHeader({
               {...actionButtonsProps}
               iconButtonSx={detailCompactIconButtonSx}
               branchInMenu
+              hideClose
             />
           }
         />
