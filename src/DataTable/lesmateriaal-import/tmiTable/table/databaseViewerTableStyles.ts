@@ -57,7 +57,7 @@ export function getDatabaseViewerStickyHeaderBgSx(
 
 /**
  * Table viewport: this node is a flex *item* of the viewer shell (`flex: 1; minHeight: 0`)
- * so pin/fill height is definite. Children use a block formatting context (`overflow-y: auto`
+ * so pin/fill height is definite. In content mode it keeps its natural height (`flex: 0 0 auto`). Children use a block formatting context (`overflow-y: auto`
  * + `display` not flex) so `position: sticky` on the header/create strip can pin to this
  * scrollport. Horizontal overflow is `hidden` unless the column sum exceeds the viewport —
  * `overflow: auto` on both axes plus `scrollbar-gutter: stable` and `min-width: 100%` created a
@@ -65,11 +65,14 @@ export function getDatabaseViewerStickyHeaderBgSx(
  */
 export function getDatabaseViewerScrollContainerSx(
   hasHorizontalOverflow: boolean,
+  heightMode: "fill" | "pin" | "content" = "fill",
 ): SxProps<Theme> {
   return {
-    flex: 1,
-    flexBasis: 0,
-    minHeight: 0,
+    // Content mode (`maxHeight={false}`): the shell has no definite height, so a zero flex
+    // basis collapsed the viewport to ~1px. Size to the rows instead and let the page scroll.
+    ...(heightMode === "content"
+      ? { flex: "0 0 auto" }
+      : { flex: 1, flexBasis: 0, minHeight: 0 }),
     minWidth: 0,
     overflowX: hasHorizontalOverflow ? "auto" : "hidden",
     overflowY: "auto",
