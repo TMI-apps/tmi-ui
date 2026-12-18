@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.0
+
+### Minor Changes
+
+- [#23](https://github.com/TMI-apps/tmi-ui/pull/23) [`e334a59`](https://github.com/TMI-apps/tmi-ui/commit/e334a59180b4a10ec6055a675cda3d4aa95846fb) Thanks [@TomFranse](https://github.com/TomFranse)! - `TMITableWorkspace`: new optional `detailDrawerExpandable` prop (default `false`). Below `lg` the detail drawer then offers the same ⤢/⤡ toggle as the inline column and grows to the full window width; not on phones, where the drawer is already full width. `useWorkspaceDetailFullscreen()` now also reports `mode` (`"inline"` | `"drawer"`).
+
+  Fix: `TMITable` with `maxHeight={false}` (content mode) no longer collapses to ~1px when its parent has no fixed height (e.g. a tab panel); the scroll box no longer uses `flex-basis: 0` in content mode and grows with its rows.
+
 ## 1.15.0
 
 ### Minor Changes
