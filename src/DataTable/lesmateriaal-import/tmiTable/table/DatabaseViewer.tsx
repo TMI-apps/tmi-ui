@@ -968,7 +968,10 @@ export function DatabaseViewer<TData extends object>({
         <TableContainer
           ref={assignTableContainerRef}
           component={Box}
-          sx={getDatabaseViewerScrollContainerSx(hasHorizontalOverflow)}
+          sx={getDatabaseViewerScrollContainerSx(
+            hasHorizontalOverflow,
+            heightMode,
+          )}
         >
           <Box
             sx={{

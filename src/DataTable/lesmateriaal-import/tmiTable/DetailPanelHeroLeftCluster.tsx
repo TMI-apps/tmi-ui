@@ -11,7 +11,7 @@ export type DetailPanelHeroLeftClusterProps = {
 };
 
 /**
- * Top-left hero controls: Terug (when nested) + optional workspace primary-column toggle (`lg+` split only).
+ * Top-left hero controls: Terug (when nested) + optional workspace ⤢/⤡ toggle (`lg+` split: hides the table; drawer: full width).
  */
 export function DetailPanelHeroLeftCluster({
   onBack,
@@ -20,6 +20,14 @@ export function DetailPanelHeroLeftCluster({
   const fullscreen = useWorkspaceDetailFullscreen();
   const showToggle = Boolean(fullscreen?.available);
   const showBack = Boolean(onBack);
+  const inDrawer = fullscreen?.mode === "drawer";
+  const toggleLabel = fullscreen?.active
+    ? inDrawer
+      ? "Klein weergeven"
+      : "Tabel tonen"
+    : inDrawer
+      ? "Groot weergeven"
+      : "Tabel verbergen";
 
   if (!showToggle && !showBack) return null;
 
@@ -37,8 +45,8 @@ export function DetailPanelHeroLeftCluster({
       ) : null}
       {showToggle ? (
         <IconButton
-          aria-label={fullscreen!.active ? "Tabel tonen" : "Tabel verbergen"}
-          title={fullscreen!.active ? "Tabel tonen" : "Tabel verbergen"}
+          aria-label={toggleLabel}
+          title={toggleLabel}
           onClick={fullscreen!.toggle}
           size="small"
           sx={detailHeroOverlayIconButtonSx(theme)}

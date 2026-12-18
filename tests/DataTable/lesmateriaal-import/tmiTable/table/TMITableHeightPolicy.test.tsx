@@ -99,4 +99,25 @@ describe("TMITable height policy", () => {
     const shell = container.querySelector("[data-tmi-table-height-mode]");
     expect(shell?.getAttribute("data-tmi-table-height-mode")).toBe("content");
   });
+
+  it("does not collapse the scroll box in content mode (maxHeight={false})", () => {
+    mockLgPlusMatchMedia();
+    const { container } = renderTable(false);
+    const scrollBox = container.querySelector(".MuiTableContainer-root");
+    expect(scrollBox).not.toBeNull();
+    // flex-basis 0 with no definite parent height collapsed the table to ~1px.
+    expect(scrollBox).not.toHaveStyle({ flexBasis: "0" });
+    expect(scrollBox).not.toHaveStyle({ minHeight: "0" });
+    expect(getComputedStyle(scrollBox!).flexGrow).toBe("0");
+  });
+
+  it("keeps the flexible scroll box in fill mode", () => {
+    mockLgPlusMatchMedia();
+    const { container } = renderTable(undefined, {
+      tableMaxHeightPx: "100%",
+      fillViewport: true,
+    });
+    const scrollBox = container.querySelector(".MuiTableContainer-root");
+    expect(getComputedStyle(scrollBox!).flexBasis).toMatch(/^0(px)?$/);
+  });
 });

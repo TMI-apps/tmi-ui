@@ -128,7 +128,7 @@ Read with the [adopt skill](.agents/skills/adopt-from-tmi-ui/SKILL.md). Infer a 
 
 `headerVariant: "compact"` (since 1.13.0) renders:
 
-1. A **path bar**: `onBack` (Terug), `breadcrumbSlot` (your path / breadcrumb content), a ⤢/⤡ button, and Sluiten at the far right (since 1.15.0; before that Sluiten sat in the header row). Pass `expandToggle: { expanded, onToggle, expandLabel?, collapseLabel? }`, or omit it to use the workspace "Tabel verbergen" toggle (`lg+` inline detail); `expandToggle: null` hides it. Because Sluiten lives here, the path bar is always shown, also without breadcrumb or toggle.
+1. A **path bar**: `onBack` (Terug), `breadcrumbSlot` (your path / breadcrumb content), a ⤢/⤡ button, and Sluiten at the far right (since 1.15.0; before that Sluiten sat in the header row). Pass `expandToggle: { expanded, onToggle, expandLabel?, collapseLabel? }`, or omit it to use the workspace toggle (`lg+` inline detail, or the drawer with `TMITableWorkspace` `detailDrawerExpandable`); `expandToggle: null` hides it. Because Sluiten lives here, the path bar is always shown, also without breadcrumb or toggle.
 2. **One header row**: a 52 px thumbnail from `heroImageMeta` (with `heroCoverEdit` it is the click / drop target for the cover, with upload and locked states), `typeLabel` above the title, `titleLeadingSlot`, a one-line `subtitle`, `centerToolbarSlot`, then round icon buttons: Bewerken (in edit mode Opslaan and Bewerken stoppen), Verwijderen, the ⋮ menu.
 3. `heroBottomSlot` (status, chips) and `statsStrip` below the row in normal flow. With a `statsStrip` there is no divider under the header: the stats card already separates it from the body.
 
@@ -262,7 +262,7 @@ const columns: ColumnDef<Row>[] = [{ accessorKey: "name", header: "Name" }];
 />;
 ```
 
-**Height:** omit `maxHeight` to fill remaining space in `TMITableWorkspace` / `RecordWorkspaceShell` (or the standalone breakpoint / `100%` slot the layout hook already uses — not a raw `100vh`). Pass a number to pin (`maxHeight={600}`). Pass `maxHeight={false}` for content-sized nested/dialog/compact tables so they do not stretch to the workspace. Virtualization still uses a real pixel/`100%` box when filling; do not treat omit as content auto-height.
+**Height:** omit `maxHeight` to fill remaining space in `TMITableWorkspace` / `RecordWorkspaceShell` (or the standalone breakpoint / `100%` slot the layout hook already uses — not a raw `100vh`). Pass a number to pin (`maxHeight={600}`). Pass `maxHeight={false}` for content-sized nested/dialog/compact tables so they do not stretch to the workspace; the table then grows with its rows, also in a parent without a fixed height (e.g. a tab panel; before 1.16.0 it collapsed to ~1px there). Virtualization still uses a real pixel/`100%` box when filling; do not treat omit as content auto-height.
 
 `useDatabaseViewerMaxHeight` / `useTMITableMaxHeight` stay exported for one release but are **deprecated** for this use case.
 
@@ -286,8 +286,11 @@ import { TMITableWorkspace } from "@tmi-packages/ui";
   table={<TMITable /* ... */ />}
   detailOpen={Boolean(selected)}
   detailPanel={selected ? <YourDetail record={selected} /> : null}
+  detailDrawerExpandable // optional: ⤢/⤡ also in the drawer below `lg`
 />;
 ```
+
+**⤢/⤡ toggle.** At `lg+` the detail is a column beside the table and the header's ⤢/⤡ hides the table. Below `lg` the detail is a right-hand drawer (`detailWidthPx`, default 520). With `detailDrawerExpandable` (default `false`, since 1.16.0) that drawer gets the same toggle and grows to the full window width; on phones (`< sm`) the drawer is already full width, so no toggle. Read the state with `useWorkspaceDetailFullscreen()`: `{ available, active, toggle, mode }`, where `mode` is `"inline"` or `"drawer"`. No app hook or `expandToggle` needed; an explicit `expandToggle` on the header still wins.
 
 ### Injection
 

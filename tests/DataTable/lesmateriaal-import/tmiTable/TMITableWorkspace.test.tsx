@@ -32,14 +32,19 @@ function mockReducedMotion() {
 function mockMatchMedia(options: {
   lgPlus?: boolean;
   reducedMotion?: boolean;
+  /** Viewport below `sm` (phone); only meaningful with `lgPlus: false`. */
+  phone?: boolean;
 }) {
-  const { lgPlus = true, reducedMotion = false } = options;
+  const { lgPlus = true, reducedMotion = false, phone = false } = options;
+  const smMaxWidthPx = createTheme().breakpoints.values.sm;
   vi.stubGlobal(
     "matchMedia",
     vi.fn().mockImplementation((query: string) => {
       let matches = false;
       if (query === "(prefers-reduced-motion: reduce)") {
         matches = reducedMotion;
+      } else if (query.includes(`max-width:${smMaxWidthPx - 0.05}px`)) {
+        matches = phone;
       } else if (query.includes("max-width")) {
         matches = !lgPlus;
       }
@@ -64,6 +69,8 @@ function FullscreenTestHarness() {
     <button
       type="button"
       data-testid="fs-toggle"
+      data-mode={fullscreen.mode}
+      data-active={fullscreen.active ? "true" : "false"}
       onClick={() => fullscreen.toggle()}
     >
       toggle
@@ -372,5 +379,127 @@ describe("TMITableWorkspace detail fullscreen", () => {
       screen.queryByTestId("tmi-workspace-detail-column"),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("workspace-detail")).toBeInTheDocument();
+  });
+});
+
+describe("TMITableWorkspace drawer expand (detailDrawerExpandable)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function renderDrawerWorkspace(options: {
+    detailOpen?: boolean;
+    phone?: boolean;
+  }) {
+    const { detailOpen = true, phone = false } = options;
+    mockMatchMedia({ lgPlus: false, phone });
+    return render(
+      withTheme(
+        <TMITableWorkspace
+          leftHeader={<div data-testid="workspace-header">Filters</div>}
+          table={<div data-testid="workspace-table">Table body</div>}
+          detailOpen={detailOpen}
+          detailDrawerExpandable
+          detailPanel={
+            detailOpen ? (
+              <div data-testid="workspace-detail">
+                <FullscreenTestHarness />
+              </div>
+            ) : null
+          }
+        />,
+      ),
+    );
+  }
+
+  it("should offer the toggle in the drawer and widen it to full width", async () => {
+    const user = userEvent.setup();
+    renderDrawerWorkspace({});
+
+    const paper = screen.getByTestId("tmi-workspace-detail-drawer");
+    const toggle = screen.getByTestId("fs-toggle");
+    expect(toggle).toHaveAttribute("data-mode", "drawer");
+    expect(toggle).toHaveAttribute("data-active", "false");
+    expect(paper).toHaveAttribute("data-detail-fullscreen", "false");
+
+    await user.click(toggle);
+
+    expect(screen.getByTestId("fs-toggle")).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    expect(screen.getByTestId("tmi-workspace-detail-drawer")).toHaveAttribute(
+      "data-detail-fullscreen",
+      "true",
+    );
+    // The table column behind the drawer is not hidden; only the drawer grows.
+    expect(
+      screen.getByTestId("tmi-workspace-primary-column-shell"),
+    ).toHaveAttribute("data-primary-hidden", "false");
+
+    await user.click(screen.getByTestId("fs-toggle"));
+    expect(screen.getByTestId("tmi-workspace-detail-drawer")).toHaveAttribute(
+      "data-detail-fullscreen",
+      "false",
+    );
+  });
+
+  it("should not offer the toggle on a phone (drawer already full width)", () => {
+    renderDrawerWorkspace({ phone: true });
+    expect(screen.getByTestId("workspace-detail")).toBeInTheDocument();
+    expect(screen.queryByTestId("fs-toggle")).not.toBeInTheDocument();
+  });
+
+  it("should reset the expanded drawer when detail closes", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderDrawerWorkspace({});
+    await user.click(screen.getByTestId("fs-toggle"));
+
+    const workspace = (open: boolean) =>
+      withTheme(
+        <TMITableWorkspace
+          leftHeader={<div data-testid="workspace-header">Filters</div>}
+          table={<div data-testid="workspace-table">Table body</div>}
+          detailOpen={open}
+          detailDrawerExpandable
+          detailPanel={
+            open ? (
+              <div data-testid="workspace-detail">
+                <FullscreenTestHarness />
+              </div>
+            ) : null
+          }
+        />,
+      );
+    rerender(workspace(false));
+    rerender(workspace(true));
+
+    expect(screen.getByTestId("tmi-workspace-detail-drawer")).toHaveAttribute(
+      "data-detail-fullscreen",
+      "false",
+    );
+  });
+
+  it("should report inline mode on lg+ when detailDrawerExpandable is set", () => {
+    mockMatchMedia({ lgPlus: true });
+    render(
+      withTheme(
+        <TMITableWorkspace
+          leftHeader={<div data-testid="workspace-header">Filters</div>}
+          table={<div data-testid="workspace-table">Table body</div>}
+          detailOpen
+          detailDrawerExpandable
+          detailPanel={
+            <div data-testid="workspace-detail">
+              <FullscreenTestHarness />
+            </div>
+          }
+        />,
+      ),
+    );
+    expect(screen.getByTestId("fs-toggle")).toHaveAttribute(
+      "data-mode",
+      "inline",
+    );
   });
 });

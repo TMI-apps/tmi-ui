@@ -49,6 +49,13 @@ export type TMITableWorkspaceProps = {
   filterPromptActive?: boolean;
   /** Optional cue above centered header; uses shared Dutch default when omitted. */
   filterPromptCue?: ReactNode;
+  /**
+   * Below `lg` the detail opens in a right-hand drawer. When true, that drawer offers the same
+   * ⤢/⤡ toggle as the inline column (via {@link useWorkspaceDetailFullscreen}, `mode: "drawer"`):
+   * expanded, the drawer takes the full window width. Not offered on phones (`< sm`), where the
+   * drawer is already full width. Default false (drawer stays {@link detailWidthPx} wide).
+   */
+  detailDrawerExpandable?: boolean;
 };
 
 function useTMITableWorkspaceChrome(options: {
@@ -72,6 +79,7 @@ function useTMITableWorkspaceChrome(options: {
     fillViewport: hookFillViewport,
   } = useDatabaseTableDetailWorkspaceHeights();
 
+  const detailDrawerFullWidth = useMediaQuery(theme.breakpoints.down("sm"));
   const tableMaxHeightPx = detailInDrawer ? "100%" : hookTableMaxHeight;
   const layoutFillViewportFlag = detailInDrawer ? true : hookFillViewport;
   const effectiveFill = enableViewportFill && layoutFillViewportFlag;
@@ -95,6 +103,7 @@ function useTMITableWorkspaceChrome(options: {
 
   return {
     detailInDrawer,
+    detailDrawerFullWidth,
     runDrawerDismiss,
     layoutValue,
     effectiveFill,
@@ -151,16 +160,18 @@ function TMITableWorkspaceInlineDetailColumn({
 type TMITableWorkspaceDetailDrawerShellProps = {
   detailChrome: ReactNode;
   detailWidthPx: number;
+  expanded: boolean;
   onClose: DrawerProps["onClose"];
 };
 
 function TMITableWorkspaceDetailDrawerShell({
   detailChrome,
   detailWidthPx,
+  expanded,
   onClose,
 }: TMITableWorkspaceDetailDrawerShellProps) {
   const themeForDrawerShell = useTheme();
-  const widthPx = `${detailWidthPx}px`;
+  const widthPx = expanded ? "100%" : `${detailWidthPx}px`;
   return (
     <Drawer
       anchor="right"
@@ -182,6 +193,8 @@ function TMITableWorkspaceDetailDrawerShell({
       }}
     >
       <Box
+        data-testid="tmi-workspace-detail-drawer"
+        data-detail-fullscreen={expanded ? "true" : "false"}
         sx={{
           height: "100%",
           display: "flex",
@@ -332,6 +345,7 @@ type TMITableWorkspaceChromeBodyProps = {
   drawerOpen: boolean;
   detailChrome: ReactNode | null;
   detailWidthPx: number;
+  drawerExpanded: boolean;
   onDrawerClose: DrawerProps["onClose"];
   filterPromptActive: boolean;
   filterPromptCue?: ReactNode;
@@ -347,6 +361,7 @@ function TMITableWorkspaceChromeBody({
   drawerOpen,
   detailChrome,
   detailWidthPx,
+  drawerExpanded,
   onDrawerClose,
   filterPromptActive,
   filterPromptCue,
@@ -377,6 +392,7 @@ function TMITableWorkspaceChromeBody({
         <TMITableWorkspaceDetailDrawerShell
           detailChrome={detailChrome}
           detailWidthPx={detailWidthPx}
+          expanded={drawerExpanded}
           onClose={onDrawerClose}
         />
       ) : null}
@@ -387,7 +403,8 @@ function TMITableWorkspaceChromeBody({
 /**
  * Shared two-column workspace (table + optional detail pane).
  * At `lg+`, detail is shown beside the table; below `lg`, detail opens in a right `Drawer`
- * with the table column using full-flex height like the wide layout.
+ * with the table column using full-flex height like the wide layout. The ⤢/⤡ toggle hides the
+ * table at `lg+`; with `detailDrawerExpandable` it widens the drawer to full width below `lg`.
  */
 export function TMITableWorkspace({
   workspaceTop,
@@ -399,6 +416,7 @@ export function TMITableWorkspace({
   enableViewportFill = true,
   filterPromptActive = false,
   filterPromptCue,
+  detailDrawerExpandable = false,
 }: TMITableWorkspaceProps) {
   const theme = useTheme();
   const chrome = useTMITableWorkspaceChrome({
@@ -415,8 +433,20 @@ export function TMITableWorkspace({
     }
   }, [detailOpen]);
 
-  const fullscreenAvailable = Boolean(chrome.showInlineDetail && detailOpen);
-  const primaryColumnHidden = fullscreenAvailable && detailFullscreen;
+  const inlineFullscreenAvailable = Boolean(
+    chrome.showInlineDetail && detailOpen,
+  );
+  const drawerExpandAvailable = Boolean(
+    detailDrawerExpandable &&
+    detailOpen &&
+    chrome.detailInDrawer &&
+    !chrome.detailDrawerFullWidth,
+  );
+  const fullscreenAvailable =
+    inlineFullscreenAvailable || drawerExpandAvailable;
+  const primaryColumnHidden = inlineFullscreenAvailable && detailFullscreen;
+  const drawerExpanded = drawerExpandAvailable && detailFullscreen;
+  const fullscreenMode = chrome.detailInDrawer ? "drawer" : "inline";
 
   const toggleDetailFullscreen = useCallback(() => {
     setDetailFullscreen((prev) => !prev);
@@ -424,11 +454,18 @@ export function TMITableWorkspace({
 
   const fullscreenValue = useMemo(
     (): WorkspaceDetailFullscreenValue => ({
-      active: primaryColumnHidden,
+      active: primaryColumnHidden || drawerExpanded,
       toggle: toggleDetailFullscreen,
       available: fullscreenAvailable,
+      mode: fullscreenMode,
     }),
-    [fullscreenAvailable, primaryColumnHidden, toggleDetailFullscreen],
+    [
+      fullscreenAvailable,
+      primaryColumnHidden,
+      drawerExpanded,
+      fullscreenMode,
+      toggleDetailFullscreen,
+    ],
   );
 
   const detailSibling =
@@ -461,6 +498,7 @@ export function TMITableWorkspace({
             drawerOpen={drawerOpen}
             detailChrome={chrome.detailChrome}
             detailWidthPx={detailWidthPx}
+            drawerExpanded={drawerExpanded}
             onDrawerClose={chrome.runDrawerDismiss}
             filterPromptActive={filterPromptActive}
             filterPromptCue={filterPromptCue}
