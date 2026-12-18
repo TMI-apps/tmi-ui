@@ -54,6 +54,10 @@ External contributors without direct repo access: **fork** and open a PR as usua
 
 **Visual checks:** run the local workshop with `pnpm playground` (component one-pager + docs from real markdown). Optional: `pnpm playground:build`. Playground is dev-only and is not published to npm. For consumer-app fidelity you can still use **`pnpm link`** or a **`file:`** dependency.
 
+## TypeScript toolchain
+
+`tsc` (type-check and build) is the native **TypeScript 7** compiler, installed as the `@typescript/native` alias. The `typescript` package is aliased to **`@typescript/typescript6`** (6.0 API) because typescript-eslint still needs the programmatic API, which 7.0/7.1 do not offer. Do not bump `typescript` to 7 until typescript-eslint supports it. `tsc6` runs the 6.0 compiler if you need to cross-check.
+
 ## Rules
 
 - **No imports** from app layers: no data clients, no Airtable/Supabase types, no app path aliases (`@/…` from consumers). Runtime stays on declared **peerDependencies** (React, MUI, Emotion, router, TanStack table/virtual, dnd-kit).
