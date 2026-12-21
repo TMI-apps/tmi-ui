@@ -14,6 +14,7 @@ import Add from "@mui/icons-material/Add";
 import CheckBoxOutlineBlank from "@mui/icons-material/CheckBoxOutlineBlank";
 import CheckBox from "@mui/icons-material/CheckBox";
 import Close from "@mui/icons-material/Close";
+import { usesThemeCornerRadius } from "../tmiShape.js";
 import { ThumbnailPill } from "../ThumbnailPill/ThumbnailPill.js";
 import {
   autocompleteClasses,
@@ -228,11 +229,19 @@ function stableSortSelectedFirst(
     return 0;
   });
 }
-const INPUT_SX = {
+/**
+ * Fixed 8px input corner (`tmiShape.cornerRadius` `"fixed"`, the 1.x default). With `"theme"`
+ * the field sets no radius, so the consumer's `MuiOutlinedInput` override (or `theme.shape`) applies.
+ */
+const FIXED_RADIUS_INPUT_SX = {
   "& .MuiOutlinedInput-root": {
     borderRadius: 2,
   },
 } as const;
+
+function getInputSx(theme: Theme) {
+  return usesThemeCornerRadius(theme) ? {} : FIXED_RADIUS_INPUT_SX;
+}
 
 /**
  * Match `Table` `size="small"` cell padding (`6px 16px` in MUI) and `body2` typography used in table text.
@@ -429,9 +438,14 @@ function getViewModeListboxSx(theme: Theme) {
   };
 }
 
+/** Fixed 8px paper corner unless `tmiShape.cornerRadius` is `"theme"` (then `MuiPaper` decides). */
+function getPaperSx(theme: Theme) {
+  return usesThemeCornerRadius(theme) ? {} : { borderRadius: 2 };
+}
+
 function getAutocompleteSlotProps(viewMode: boolean) {
   return {
-    paper: { sx: { borderRadius: 2 } },
+    paper: { sx: getPaperSx },
     ...(viewMode ? { listbox: { sx: getViewModeListboxSx } } : {}),
   };
 }
@@ -658,7 +672,7 @@ function renderAutocompleteInput(
               surface === "primaryContained"
                 ? getFillCellPrimaryContainedTextFieldSx(theme)
                 : getFillCellTextFieldSx(theme)
-          : INPUT_SX
+          : getInputSx
       }
       InputProps={{
         ...params.InputProps,

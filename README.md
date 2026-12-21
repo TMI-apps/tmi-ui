@@ -469,6 +469,36 @@ Currently augmented:
 - **`theme.thumbnailPill`** _(optional)_ — sizing for `ThumbnailPill` (defaults if omitted).
 - **`theme.palette.primary.surface`** / **`surfaceHover`** _(optional)_ — low-opacity primary tints.
 - **`theme.detailPanelHero`** / **`theme.tmiTableWorkspace`** / **`theme.tmiPrimaryContained`** — filled by `createTmiTableTheme` ([§ TMI table](#tmi-table), [§ Autocomplete](#autocomplete)).
+- **`theme.tmiShape.cornerRadius`** _(optional, since 1.17.0)_ — where package components take their rounded corners from. See [§ Corner radius](#corner-radius).
+
+### Corner radius
+
+By default (1.x, `"fixed"`) some components set their own corner radius through `sx`, which wins over your theme: the `AutocompleteSelectField` input and its dropdown paper are 8px, and the inline `TMITableWorkspace` detail pane is `borderRadius: 2` (2 × `theme.shape.borderRadius`). Next to a plain MUI `Select` that follows your `MuiOutlinedInput` / `MuiPaper` overrides, the corners then differ.
+
+Opt in once in your theme to let your theme decide:
+
+```ts
+createTheme({
+  tmiShape: { cornerRadius: "theme" },
+  components: {
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: "12px" } } },
+    MuiPaper: { styleOverrides: { rounded: { borderRadius: "22px" } } },
+  },
+});
+```
+
+With `"theme"`:
+
+| Component                              | Corner comes from                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `AutocompleteSelectField` input        | `MuiOutlinedInput` (root), else `theme.shape.borderRadius`                          |
+| `AutocompleteSelectField` dropdown     | `MuiPaper` (rounded), else `theme.shape.borderRadius` — same as a `Select` menu     |
+| `TMITableWorkspace` inline detail pane | rendered as `<Paper variant="outlined">`: `MuiPaper` (rounded / outlined) overrides |
+| Fill-cell / primary-bar autocomplete   | unchanged (square table cell)                                                       |
+| `ThumbnailPill`                        | unchanged: `theme.thumbnailPill.pillBorderRadius` (spacing units, default 2 = 16px) |
+| `DetailPanel*Header` thumbnail / hero  | unchanged: already 2 × `theme.shape.borderRadius`                                   |
+
+Extra CSS on the corner (for example `corner-shape: squircle`) comes along, because the package no longer sets a radius on those elements. `"theme"` is planned as the default in the next major; `"fixed"` then goes away.
 
 If your app redeclared these keys, **remove** the duplicate — conflicting augmentations cause TypeScript errors.
 

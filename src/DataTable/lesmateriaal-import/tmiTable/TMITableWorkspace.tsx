@@ -1,5 +1,5 @@
 import type { DrawerProps } from "@mui/material/Drawer";
-import { Box, Drawer } from "@mui/material";
+import { Box, Drawer, Paper } from "@mui/material";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme, type Theme } from "@mui/material/styles";
 import {
@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usesThemeCornerRadius } from "../../../tmiShape.js";
 import { PortaledOverlayStackProvider } from "../shared-context/PortaledOverlayStackContext.js";
 import { workspaceDetailDrawerModalZ } from "../shared-theme/workspaceDetailDrawerZIndex.js";
 import { DetailShellBackdropDismissRegistrar } from "./context/DetailShellBackdropDismissContext.js";
@@ -126,32 +127,43 @@ function TMITableWorkspaceInlineDetailColumn({
   panelHeightPx,
   expanded,
 }: TMITableWorkspaceInlineDetailColumnProps) {
+  const theme = useTheme();
   const widthPx = `${detailWidthPx}px`;
+  const shellProps = {
+    "data-testid": "tmi-workspace-detail-column",
+    "data-detail-fullscreen": expanded ? "true" : "false",
+    sx: {
+      ...(expanded
+        ? {
+            flex: 1,
+            minWidth: 0,
+            width: "100%",
+            maxWidth: "100%",
+          }
+        : {
+            width: widthPx,
+            maxWidth: "100%",
+            flexShrink: 0,
+          }),
+      display: "flex",
+      flexDirection: "column",
+      overflow: "hidden",
+      height: panelHeightPx,
+      position: "relative",
+      bgcolor: "background.paper",
+    },
+  } as const;
+  // `tmiShape.cornerRadius: "theme"`: an outlined Paper, so the consumer's MuiPaper
+  // (rounded / outlined) override sets the corner, like every other card in the app.
+  if (usesThemeCornerRadius(theme)) {
+    return (
+      <Paper variant="outlined" {...shellProps}>
+        {detailChrome}
+      </Paper>
+    );
+  }
   return (
-    <Box
-      data-testid="tmi-workspace-detail-column"
-      data-detail-fullscreen={expanded ? "true" : "false"}
-      sx={{
-        ...(expanded
-          ? {
-              flex: 1,
-              minWidth: 0,
-              width: "100%",
-              maxWidth: "100%",
-            }
-          : {
-              width: widthPx,
-              maxWidth: "100%",
-              flexShrink: 0,
-            }),
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-        height: panelHeightPx,
-        position: "relative",
-        ...detailPaneBorderSx,
-      }}
-    >
+    <Box {...shellProps} sx={{ ...shellProps.sx, ...detailPaneBorderSx }}>
       {detailChrome}
     </Box>
   );

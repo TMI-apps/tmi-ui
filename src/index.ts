@@ -1,4 +1,5 @@
 import "./theme.js";
+export type { TmiShapeOptions } from "./theme.js";
 
 export { ThumbnailPill } from "./ThumbnailPill/index.js";
 export type { ThumbnailPillProps } from "./ThumbnailPill/index.js";
