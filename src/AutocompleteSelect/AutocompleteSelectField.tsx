@@ -195,6 +195,14 @@ interface AutocompleteSelectFieldSingleProps extends AutocompleteSelectFieldBase
    * inside a parent `ClickAwayListener`.
    */
   preventListboxFocusSteal?: boolean;
+  /**
+   * Marks options that are already chosen elsewhere (e.g. already linked) with the same check box
+   * that `mode="multiple"` shows. Purely visual: a marked option stays selectable unless
+   * `getOptionDisabled` says otherwise, and selecting still sets the single `value`. The current
+   * `value` keeps its own selected look and is also checked. Marked rows get `aria-checked="true"`
+   * (`aria-selected` stays reserved for the current value). When omitted, no check boxes render.
+   */
+  isOptionMarked?: (option: AutocompleteSelectOption) => boolean;
 }
 
 export type AutocompleteSelectFieldProps =
@@ -1098,6 +1106,7 @@ function AutocompleteSingleFieldInner({
   const viewMode = commonProps.viewMode ?? false;
   const dropdownOnly = commonProps.dropdownOnly ?? false;
   const freeSolo = props.freeSolo ?? false;
+  const isOptionMarked = props.isOptionMarked;
   const raw = props.value;
   const selected = freeSolo
     ? raw
@@ -1211,17 +1220,22 @@ function AutocompleteSingleFieldInner({
       getOptionDisabled={commonProps.getOptionDisabled}
       noOptionsText={commonProps.noOptionsText}
       clearText={commonProps.clearText}
-      renderOption={(optionProps, option) => {
+      renderOption={(optionProps, option, state) => {
         const { key, ...liProps } = optionProps as typeof optionProps & {
           key?: Key;
         };
         const creatableId = commonProps.creatableOptionId;
         const isCreatable = Boolean(creatableId && option.id === creatableId);
+        const showMarker = Boolean(isOptionMarked) && !isCreatable;
+        const isMarked = showMarker && Boolean(isOptionMarked?.(option));
         return (
           <Box
             component="li"
             key={key}
             {...liProps}
+            {...(showMarker
+              ? { "aria-checked": isMarked || state.selected }
+              : {})}
             sx={
               [
                 getListOptionRowSx(isCreatable),
@@ -1238,6 +1252,16 @@ function AutocompleteSingleFieldInner({
                   mt: 0.125,
                   color: theme.palette.primary.main,
                 })}
+              />
+            ) : showMarker ? (
+              <Checkbox
+                icon={CHECKBOX_ICON}
+                checkedIcon={CHECKBOX_CHECKED_ICON}
+                checked={isMarked || state.selected}
+                tabIndex={-1}
+                disableRipple
+                slotProps={{ input: { "aria-hidden": true, tabIndex: -1 } }}
+                sx={{ mr: 1, p: 0.5, alignSelf: "flex-start", mt: 0.125 }}
               />
             ) : null}
             {renderOptionContent(option, { primaryAccent: isCreatable })}

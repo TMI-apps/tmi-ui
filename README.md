@@ -447,6 +447,8 @@ Remote search on a fill-cell / primary bar uses `controlledInput` with **`mode` 
 
 When `creatableOptionId` is set and that id is in the filtered options, the create row is always **first** and a **sticky listbox header**. Passing the id is the whole contract (no placement prop). Requires **`@tmi-packages/ui@^1.11.0`**.
 
+In `mode="single"`, `isOptionMarked(option) => boolean` shows the multiple-mode check box on options that are already chosen elsewhere (e.g. already linked). Purely visual: marked options stay selectable unless `getOptionDisabled` blocks them, and the current `value` keeps its selected look (and is checked too). Marked rows carry `aria-checked="true"`. Passes through `PrimaryContainedAutocompleteBar`. Requires the release that ships this changeset (next minor after **1.16.0**).
+
 ### Integration ledger
 
 | Capability          | Package API                                        | If skipped                                                     |
