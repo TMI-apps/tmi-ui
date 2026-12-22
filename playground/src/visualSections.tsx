@@ -133,6 +133,7 @@ function PrimaryBarDemo(): ReactElement {
       value={value}
       onChange={setValue}
       placeholder="Type to search…"
+      isOptionMarked={(option) => option.id === "2"}
     />
   );
 }

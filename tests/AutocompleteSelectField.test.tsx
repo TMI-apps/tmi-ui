@@ -452,4 +452,122 @@ describe("AutocompleteSelectField creatable sticky", () => {
     expect(first).toHaveTextContent("Create New");
     expect(first).toHaveStyle({ position: "sticky" });
   });
+
+  describe("single mode isOptionMarked", () => {
+    const THREE = [
+      { id: "1", label: "Alpha" },
+      { id: "2", label: "Beta" },
+      { id: "3", label: "Gamma" },
+    ];
+
+    it("checks marked options and the current value; others stay unchecked", async () => {
+      const user = userEvent.setup();
+      renderWithTheme(
+        <Overlay>
+          <AutocompleteSelectField
+            mode="single"
+            label="Pick"
+            options={THREE}
+            value="3"
+            onChange={() => undefined}
+            isOptionMarked={(o) => o.id === "2"}
+          />
+        </Overlay>,
+      );
+      await user.click(screen.getByRole("combobox", { name: /pick/i }));
+      const alpha = await screen.findByRole("option", { name: "Alpha" });
+      const beta = screen.getByRole("option", { name: "Beta" });
+      const gamma = screen.getByRole("option", { name: "Gamma" });
+
+      expect(beta).toHaveAttribute("aria-checked", "true");
+      expect(beta).toHaveAttribute("aria-selected", "false");
+      expect(beta.querySelector('input[type="checkbox"]')).toBeChecked();
+
+      expect(gamma).toHaveAttribute("aria-selected", "true");
+      expect(gamma).toHaveAttribute("aria-checked", "true");
+      expect(gamma.querySelector('input[type="checkbox"]')).toBeChecked();
+
+      expect(alpha).toHaveAttribute("aria-checked", "false");
+      expect(alpha.querySelector('input[type="checkbox"]')).not.toBeChecked();
+    });
+
+    it("keeps a marked option selectable as a single value", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      renderWithTheme(
+        <Overlay>
+          <AutocompleteSelectField
+            mode="single"
+            label="Pick"
+            options={THREE}
+            value={null}
+            onChange={onChange}
+            isOptionMarked={(o) => o.id === "2"}
+          />
+        </Overlay>,
+      );
+      await user.click(screen.getByRole("combobox", { name: /pick/i }));
+      await user.click(await screen.findByRole("option", { name: "Beta" }));
+      expect(onChange).toHaveBeenCalledWith("2");
+    });
+
+    it("respects getOptionDisabled on a marked option", async () => {
+      const user = userEvent.setup();
+      renderWithTheme(
+        <Overlay>
+          <AutocompleteSelectField
+            mode="single"
+            label="Pick"
+            options={THREE}
+            value={null}
+            onChange={() => undefined}
+            isOptionMarked={(o) => o.id === "2"}
+            getOptionDisabled={(o) => o.id === "2"}
+          />
+        </Overlay>,
+      );
+      await user.click(screen.getByRole("combobox", { name: /pick/i }));
+      const beta = await screen.findByRole("option", { name: "Beta" });
+      expect(beta).toHaveAttribute("aria-disabled", "true");
+      expect(beta).toHaveAttribute("aria-checked", "true");
+    });
+
+    it("renders no check boxes when isOptionMarked is omitted", async () => {
+      const user = userEvent.setup();
+      renderWithTheme(
+        <Overlay>
+          <AutocompleteSelectField
+            mode="single"
+            label="Pick"
+            options={THREE}
+            value="1"
+            onChange={() => undefined}
+          />
+        </Overlay>,
+      );
+      await user.click(screen.getByRole("combobox", { name: /pick/i }));
+      const alpha = await screen.findByRole("option", { name: "Alpha" });
+      expect(alpha).not.toHaveAttribute("aria-checked");
+      expect(
+        document.querySelectorAll('[role="option"] input[type="checkbox"]'),
+      ).toHaveLength(0);
+    });
+
+    it("passes through PrimaryContainedAutocompleteBar", async () => {
+      const user = userEvent.setup();
+      renderPrimaryChrome(
+        <PrimaryContainedAutocompleteBar
+          mode="single"
+          label="Add"
+          options={THREE}
+          value={null}
+          onChange={() => undefined}
+          isOptionMarked={(o) => o.id === "1"}
+        />,
+      );
+      await user.click(screen.getByRole("combobox", { name: /add/i }));
+      const alpha = await screen.findByRole("option", { name: "Alpha" });
+      expect(alpha).toHaveAttribute("aria-checked", "true");
+    });
+  });
 });
